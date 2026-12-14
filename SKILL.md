@@ -1,6 +1,6 @@
 ---
 name: mcq-quality-coach
-description: generate, review, audit, and revise multiple-choice questions and quiz items against learning objectives and the 19 item-writing flaw criteria. use when the user asks to create mcqs, quiz questions, test items, answer choices, rationales, learner feedback, misconception tags, lms-ready items, or to review, fix, improve, or evaluate an existing mcq. use for assessment design quality assurance, especially scenario-based apply, evaluate, analyze, or design items with plausible distractors and clear single-best answers. do not use for free-response or open-ended questions unless the user explicitly wants them converted to mcq format.
+description: generate, review, audit, and revise multiple-choice questions and quiz items against learning objectives and the 20 item-writing flaw criteria (19 classical IWF + #20 AI-MCQ common-sense/reading ceiling check). use when the user asks to create mcqs, quiz questions, test items, answer choices, rationales, learner feedback, misconception tags, lms-ready items, or to review, fix, improve, or evaluate an existing mcq. use for assessment design quality assurance, especially scenario-based apply, evaluate, analyze, or design items with plausible distractors and clear single-best answers. do not use for free-response or open-ended questions unless the user explicitly wants them converted to mcq format.
 ---
 
 # MCQ Quality Coach
@@ -29,7 +29,7 @@ Use unless overridden:
 - 3 answer choices total: 1 correct answer plus 2 plausible distractors.
 - 1 MCQ per request.
 - Difficulty, audience, and Bloom's level inferred from the learning objective.
-- Full review mode: draft -> deterministic pre-check -> adversarial pre-audit -> 19-IWF audit -> revise if needed -> final.
+- Full review mode: draft -> deterministic pre-check -> adversarial pre-audit -> 20-IWF audit -> revise if needed -> final.
 - Scenario-based stems for apply, analyze, evaluate, create, design, implementation, or decision-making objectives.
 - Nuanced distractors that reflect real novice misconceptions, partial understandings, or suboptimal decision rules.
 
@@ -37,15 +37,15 @@ If the user asks for 4 or more options, comply only when all distractors can rem
 
 ## Evidence stance and psychometric guardrails
 
-Treat the 19-IWF rubric as a pre-deployment quality screening framework, not as psychometric validation. IWF criteria help detect design flaws that can cue guessing, add construct-irrelevant cognitive load, reduce clarity, or weaken alignment. They do not prove that an item is valid, reliable, appropriately difficult, or discriminating. Psychometric validation requires learner-response data, and specialized or high-stakes content still requires SME review.
+Treat the 20-IWF rubric (19 classical IWFs plus Criterion #20 for pre-course common-sense ceilings) as a pre-deployment quality screening framework, not as psychometric validation. IWF criteria help detect design flaws that can cue guessing, add construct-irrelevant cognitive load, reduce clarity, or weaken alignment. They do not prove that an item is valid, reliable, appropriately difficult, or discriminating. Psychometric validation requires learner-response data, and specialized or high-stakes content still requires SME review.
 
 Before deployment, use design-based evidence to improve item quality:
 - **Validity support:** State a one-line assessment target for every item. Check alignment to the learning objective, content accuracy, cognitive demand, exactly one defensible answer, and whether the item measures the intended construct rather than wording recognition, test-wiseness, or reading burden.
 - **Reliability or precision support:** For important constructs, recommend item sets rather than treating one MCQ as a reliable measure. Reduce avoidable noise by removing ambiguity, irrelevant cues, and construct-irrelevant complexity.
 - **Difficulty support:** Label difficulty as estimated before deployment. Base the estimate on reasoning steps, prerequisite knowledge, scenario complexity, option similarity, and distractor plausibility.
-- **Discrimination support:** Improve the chance that the item separates stronger from weaker understanding by using plausible distractors, avoiding surface cues, and removing ambiguity or multiple defensible answers. Do not claim empirical discrimination without response data.
-- **Fairness support:** Check for unnecessary reading load, culturally specific assumptions, inaccessible wording, and barriers unrelated to the target construct.
-- **Distractor quality support:** Ensure each distractor reflects a plausible misconception, partial understanding, or suboptimal decision rule, not a throwaway wrong answer.
+- **Discrimination support:** Require target-LO mastery rather than pre-course school facts, common-sense reading order, or eliminating illegal arithmetic (preventing Pre-Test ceiling effects; see `references/mcq-evidence-audit.md`). Do not claim empirical discrimination without response data.
+- **Fairness & cognitive-accessibility support:** Write complete, natural professional prose for adult transfer while removing construct-irrelevant traps (unannounced mid-sentence unit switches, bloated number-repeating options, synonym drift, or opaque ad-hoc document labels; see `references/mcq-evidence-audit.md`).
+- **Distractor quality & parallel-form equating:** Ground every distractor in a target-construct misconception in the same conceptual register as the key (never truncated goals or subject-shifting *"the learner understands..."* throwaways). For multi-form banks, follow the parallel-form equating workflow below.
 
 After deployment, use learner-response data when available to evaluate empirical difficulty, discrimination, distractor functioning, reliability, fairness, and whether the item should be kept, revised, replaced, or retired. Interpret **Ready** as "ready for pilot or human review," not "validated." See `references/mcq-evidence-audit.md` for evidence tiers and post-deployment checks.
 
@@ -55,11 +55,11 @@ After deployment, use learner-response data when available to evaluate empirical
 2. **Consult targeting guidance.** Read `references/blooms-targeting.md` when inferring Bloom's level or choosing stem style.
 3. **Verify content and validity evidence.** Confirm the correct answer is factually correct and distractors are factually incorrect for the stated target. Check that the item measures the intended construct rather than test-wiseness, wording recognition, or unnecessary reading burden. If the topic is specialized, fast-changing, high-stakes, or not verifiable from available context, mark the final status "Requires SME verification" even if the audit passes.
 4. **Draft the MCQ.** Put the full problem in the stem. For higher-order objectives, use a realistic decision point with only details that affect the answer.
-5. **Run deterministic pre-checks.** Execute `scripts/validate.py` against the draft before the 19-IWF audit whenever code execution is available. Surface the validator summary and relevant findings.
+5. **Run deterministic pre-checks.** Execute `scripts/validate.py` against the draft before the 20-IWF audit whenever code execution is available. Surface the validator summary and relevant findings.
 
    Treat validator output as candidate flags, not final verdicts. The validator detects patterns; use context to decide whether each flag is a genuine flaw or intrinsic to the topic. Example: if the stem is about "retrieval practice," the word "retrieval" may repeat in the correct answer. If unavoidable, downgrade to Minor risk and explain why.
 6. **Run an adversarial pre-audit.** Try to answer as a test-wise learner with partial subject knowledge. If surface features, grammar, length, repeated words, or option patterns reveal the answer, revise.
-7. **Run the 19-IWF audit.** Read `references/19-iwf-rubric.md` before producing the audit table. Do not rely on memory of the criteria.
+7. **Run the 20-IWF audit.** Read `references/19-iwf-rubric.md` before producing the audit table (including `#20` pre-course common-sense / reading-only solvability). Do not rely on memory of the criteria.
 8. **Revise.** If any criterion is Minor risk or Flagged, revise. Cap at 2 revision cycles. If still flagged after 2 revisions, output with status "Needs Major Revision - manual rewrite recommended."
 9. **Finalize.** Provide the final item, answer key, instructor-facing rationales, learner-facing feedback, misconception tags, and quality status.
 
@@ -75,11 +75,19 @@ After deployment, use learner-response data when available to evaluate empirical
 8. Check whether the item is likely to discriminate by requiring the intended understanding rather than surface cues.
 9. Run `scripts/validate.py` for deterministic checks when code execution is available.
 10. Run the adversarial pass to identify surface cues.
-11. Run the 19-IWF audit using `references/19-iwf-rubric.md`.
+11. Run the 20-IWF audit using `references/19-iwf-rubric.md` (including `#20` pre-course common-sense / reading-only solvability).
 12. If any flaw or minor risk appears, provide a revision and explain why it is better.
 13. Output rationales, learner feedback, misconception tags, and quality status.
 
-## 19 Item-Writing Flaws
+## Workflow: Holistic comparison of parallel-form item sets (one KC slot across forms)
+
+Read the parallel-form equating and construct-discrimination checklists in `references/mcq-evidence-audit.md` and `references/19-iwf-rubric.md`, then:
+1. Run `python scripts/validate.py --parallel-slot <form_a.json> <form_b.json> ...` across all items in the slot (`0` flags and `0` cross-form key-only cue words target).
+2. Rank all distractors across the slot from strongest to weakest in a table, flagging any weak, pre-course-trivial, subject-shifting, or stem-contradicted distractor for replacement.
+3. Verify Pre/Post misconception symmetry, complete adult prose clarity, terminology consistency, and absence of cross-form retake cues (including recurring grammatical outlier patterns across forms).
+4. Revise and re-audit until zero replacement candidates or surface cues remain.
+
+## 20 Item-Writing Flaws
 
 Full definitions, examples, and audit guidance are in `references/19-iwf-rubric.md`. Read that file at audit time. The criteria are:
 
@@ -102,6 +110,7 @@ Full definitions, examples, and audit guidance are in `references/19-iwf-rubric.
 17. Vague qualifiers, such as often, usually, mostly
 18. More than one defensible answer
 19. Negative wording, such as NOT, EXCEPT, LEAST
+20. Pre-course common-sense or reading-only solvability (AI-MCQ ceiling flaw)
 
 ## Audit table format
 
@@ -140,7 +149,7 @@ Deterministic pre-check results:
 Adversarial pre-audit notes:
 [surface cues identified, if any]
 
-19-IWF audit:
+20-IWF audit:
 [Markdown table]
 
 Revision decision: [revise / accept, with brief reason]
@@ -183,7 +192,7 @@ Deterministic pre-check results:
 Adversarial pre-audit notes:
 [surface cues identified, if any]
 
-19-IWF audit:
+20-IWF audit:
 [table]
 
 Recommended revision:

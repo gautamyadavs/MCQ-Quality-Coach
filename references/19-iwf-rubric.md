@@ -1,6 +1,6 @@
-# 19 Item-Writing Flaws Rubric
+# 20 Item-Writing Flaws Rubric (19 Classical SAQUET/Tarrant Criteria + AI-MCQ Ceiling Criterion #20)
 
-Reference document for the 19-criteria item-writing flaws (IWF) rubric used in MCQ quality evaluation. Based on Item-writing flaw research (2006) and the SAQUET toolkit (Moore & Chen, 2023; updated 2025).
+Reference document for the 20-criteria item-writing flaws (IWF) rubric used in MCQ quality evaluation: Criteria `#1–#19` from foundational item-writing flaw research (2006) and the SAQUET toolkit (Moore & Chen, 2023; updated 2025), plus Criterion `#20` targeting pre-course common-sense or reading-only solvability (a frequent construct-validity failure mode in AI-generated MCQs).
 
 Use this document when running the IWF audit. For each criterion, evaluate the item and assign one of four statuses:
 
@@ -45,9 +45,9 @@ Use this document when running the IWF audit. For each criterion, evaluate the i
 > A) Retrieval practice  B) Massed rereading  C) Highlighting  D) Reviewing notes once before the exam
 
 **Audit guidance:**
-- Pass: Each distractor reflects a real misconception, partial understanding, or suboptimal decision rule that a learner from the target audience could plausibly hold.
-- Minor risk: One distractor is plausible only to a complete novice.
-- Flagged: Any distractor is factually absurd, off-topic, or comedic.
+- Pass: Each distractor reflects a real **target-construct** misconception, partial understanding, or suboptimal decision rule that an untrained or partially trained learner in the target audience would plausibly choose — competing in the same conceptual register as the key (never answerable merely by basic pre-course facts, common sense, or ruling out illegal arithmetic when assessing a higher-order modeling/analytic LO).
+- Minor risk: One distractor is plausible only to a complete novice, or relies on a lower-level prerequisite slip rather than the focal construct.
+- Flagged: Any distractor is factually absurd, off-topic, comedic, an obvious elementary blunder, a generic *"careless slips / lack of effort"* excuse for a systematic multi-learner error pattern, an off-stem shift that answers a different question/LO than the stem asks (e.g., proposing a naive model rewrite when the stem asks which steps the data supports), or a subject-shifting throwaway (e.g., *"the learner understands the topic"* paired against concrete structural options) that lets untrained test-takers succeed without target-LO mastery.
 
 ---
 
@@ -179,7 +179,7 @@ Use this document when running the IWF audit. For each criterion, evaluate the i
 **Audit guidance:**
 - Pass: No two options are logical complements or subsets of each other.
 - Minor risk: Two options are loosely related but elimination still requires content knowledge.
-- Flagged: Two options are direct opposites, or one option is a clear subset of another.
+- Flagged: Two options are direct opposites, one option is a clear subset of another, or two distractors share the same directional inequality/comparison pattern (e.g., both distractors have `Task A < Task B` while only the key has `Task A > Task B`), allowing test-wise elimination of the pair as "the same direction."
 
 ---
 
@@ -259,9 +259,9 @@ Use this document when running the IWF audit. For each criterion, evaluate the i
 > A) Spaced retrieval  B) Massed rereading  C) Highlighting  D) Note-copying
 
 **Audit guidance:**
-- Pass: No distinctive content word in the stem appears only in the correct answer.
-- Minor risk: A common word is repeated but doesn't uniquely identify the answer.
-- Flagged: A distinctive content word in the stem appears only in the correct answer.
+- Pass: No distinctive content word in the stem appears only in the correct answer, and terminology remains natural and consistent with the stem.
+- Minor risk: A common or intrinsic domain word is repeated without uniquely cueing the answer.
+- Flagged: A distinctive content word in the stem appears only in the correct answer, OR the writer replaced plain stem nouns in the correct answer with jarring/unfamiliar synonyms solely to dodge mechanical word-overlap checks (instead, either let the stem hold shared quantities/nouns once while keeping options focused on the decision, or use the same natural stem nouns across distractors too).
 
 ---
 
@@ -410,6 +410,28 @@ Use this document when running the IWF audit. For each criterion, evaluate the i
 - Pass: Stem is positively worded.
 - Minor risk: Negative wording is present and emphasized (CAPS, bold) for a defensible reason (exception identification in a high-stakes context).
 - Flagged: Negative wording is present without typographic emphasis or without a clear rationale.
+
+---
+
+## 20. Pre-course common-sense or reading-only solvability (AI-MCQ ceiling flaw)
+
+**Definition:** An item intended to assess a course-specific concept, model, or higher-order skill can be answered correctly by an intelligent learner with **zero training in the target LO/KC** — using everyday common sense, literal stimulus-to-option checklist matching, elementary pre-course facts, or ruling out obviously unacceptable real-world actions.
+
+**Why it matters:** AI-generated MCQs routinely pass Criteria `#1–#19` (clean grammar, parallel length, realistic scenarios) while inadvertently reducing specialized constructs into everyday reading-comprehension or common-sense puzzles. On Pre/Post assessments this produces `85–95%` Pre-Test ceiling effects and fails to measure target-LO mastery.
+
+**Flawed example (assessing verbal-protocol to CTA comparison):**
+> Task requires a wheelchair-accessible room; Step 1 checks wheelchair access; novice quote checks only room size and price.
+> A) Support for the entire model  B) Remove Step 1 (wheelchair check) from the model  C) Support for Steps 2–3, missing evidence for Step 1
+> *(Any untrained reader sees "wheelchair" is absent from the quote and refuses to delete a wheelchair requirement — zero CTA training needed.)*
+
+**Improved example:**
+> Prescriptive CTA includes an internal cognitive characterization step (Step 2: recognizing outlier skew to justify choosing median over mean); novice quote mentions the `$310k` top value, picks the median solely because counting to the middle is faster than dividing by 9, and gets the right `$47k` answer.
+> *(Untrained readers are genuinely pulled toward claiming full 3-step support from the `$310k` mention + `$47k` answer, or removing non-computational Step 2 because Step 3 alone outputs `$47k`.)*
+
+**Audit guidance:**
+- Pass: Answering requires target-LO conceptual or modeling discrimination; an intelligent untrained learner is genuinely pulled toward the distractors (e.g., tacit-mastery inference from a right answer, circular lookahead conditions, over-formalization misconceptions, or coding informal behavior to formal steps).
+- Minor risk: One distractor is eliminable by general common sense, narrowing an untrained reader to a 50/50 choice where the remaining discrimination still requires target-LO mastery.
+- Flagged: An untrained reader can identify the key (or eliminate all distractors) through reading comprehension, pre-course school facts, or everyday common sense — including when the stem over-scaffolds the problem by printing a numbered model/rubric checklist right above a short quote, plants an unnatural "smoking-gun" confession in a case/transcript (e.g., *"our last worksheet used ratios"*, *"dividing takes too much arithmetic"*), or frames distractors as obviously implausible meta-verdicts (*"remove the mandatory requirement from the model"*).
 
 ---
 

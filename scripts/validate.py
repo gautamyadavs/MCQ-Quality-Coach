@@ -1,36 +1,54 @@
 #!/usr/bin/env python3
 """
-validate.py — Deterministic pre-checks for the 19 item-writing flaws.
+validate.py — Deterministic pre-checks for the 20 item-writing flaws, plus
+parallel-form slot auditing for multi-form item banks.
 
 Run this BEFORE the LLM audit. It catches the IWFs that can be detected
 by rules alone, freeing the LLM critique to focus on the harder semantic
-flaws (#1 ambiguity, #2 plausibility, #7 convergence, #13 unfocused stem,
-#18 multiple defensible answers).
+flaws (#1 ambiguity, #2 plausibility, #5 gratuitous detail, #7 convergence,
+#8 logical clues, #13 unfocused stem, #18 multiple defensible answers,
+#20 pre-course common-sense / reading-only solvability).
 
-Usage:
+Usage (single item):
     python validate.py < item.json
     python validate.py item.json
     python validate.py --stdin
 
-Input JSON schema:
+Usage (parallel-form slot across Form A..D):
+    python validate.py --parallel-slot form_a.json form_b.json form_c.json form_d.json
+    python validate.py --parallel-slot items_array.json
+
+Input JSON schema (single item):
     {
         "stem": "string — the question stem",
         "options": ["string", "string", ...],
         "correct_index": 0  // 0-based index of correct option
     }
 
-Output: JSON report with one entry per checkable IWF criterion.
+Output: JSON report with one entry per checkable IWF criterion (plus cross-form
+retake-cue diagnostics when --parallel-slot is used).
 """
 
+from collections import Counter
 import json
+import os
 import re
 import sys
-from typing import Optional
 
 
-# Criteria covered deterministically. Others (1, 2, 7, 13, 18) are
+# Criteria covered deterministically. Others (1, 2, 5, 7, 8, 13, 18, 20) are
 # semantic and left to the LLM audit.
 DETERMINISTIC_CRITERIA = [3, 4, 6, 9, 10, 11, 12, 14, 15, 16, 17, 19]
+
+STOP_WORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+    "of", "in", "on", "at", "to", "for", "with", "by", "from", "about",
+    "and", "or", "but", "not", "as", "if", "then", "than", "that", "this",
+    "these", "those", "it", "its", "his", "her", "their", "our", "your",
+    "which", "what", "how", "why", "when", "where", "who", "whom",
+    "do", "does", "did", "have", "has", "had", "can", "could", "should",
+    "would", "will", "may", "might", "best", "most", "more", "less",
+}
 
 
 def check_3_none_of_above(options: list[str]) -> dict:
@@ -43,6 +61,18 @@ def check_3_none_of_above(options: list[str]) -> dict:
         "status": "Flagged" if matches else "Pass",
         "evidence": f"NOTA appears in option(s) {matches}" if matches else "No NOTA detected",
     }
+
+
+def _length_ratio(options: list[str], correct_index: int) -> float | None:
+    if not options or correct_index < 0 or correct_index >= len(options):
+        return None
+    distractor_lens = [len(opt) for i, opt in enumerate(options) if i != correct_index]
+    if not distractor_lens:
+        return None
+    avg_distractor = sum(distractor_lens) / len(distractor_lens)
+    if avg_distractor == 0:
+        return None
+    return len(options[correct_index]) / avg_distractor
 
 
 def check_4_length_cue(options: list[str], correct_index: int) -> dict:
@@ -76,8 +106,6 @@ def check_4_length_cue(options: list[str], correct_index: int) -> dict:
 
 def check_6_truefalse_options(options: list[str]) -> dict:
     """IWF #6: True/false-style independent declarative options."""
-    # Heuristic: options ending in periods AND containing finite verbs are likely declarative.
-    # Combined with options that don't share a common grammatical completion of a stem.
     period_count = sum(1 for opt in options if opt.strip().endswith("."))
     long_count = sum(1 for opt in options if len(opt.split()) >= 8)
 
@@ -147,17 +175,8 @@ def check_11_absolutes(options: list[str]) -> dict:
 
 def _tokenize(text: str) -> set[str]:
     """Lowercase content-word tokenization, stripped of stop words."""
-    stop = {
-        "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
-        "of", "in", "on", "at", "to", "for", "with", "by", "from", "about",
-        "and", "or", "but", "not", "as", "if", "then", "than", "that", "this",
-        "these", "those", "it", "its", "his", "her", "their", "our", "your",
-        "which", "what", "how", "why", "when", "where", "who", "whom",
-        "do", "does", "did", "have", "has", "had", "can", "could", "should",
-        "would", "will", "may", "might", "best", "most", "more", "less",
-    }
     words = re.findall(r"\b[a-zA-Z]{3,}\b", text.lower())
-    return {w for w in words if w not in stop}
+    return {w for w in words if w not in STOP_WORDS}
 
 
 def check_12_word_repeat(stem: str, options: list[str], correct_index: int) -> dict:
@@ -209,15 +228,35 @@ def check_14_ktype(options: list[str]) -> dict:
     return {"criterion": 14, "name": "K-type options", "status": "Pass", "evidence": "No K-type combination options"}
 
 
+def _opening_class(option: str) -> str:
+    """Classify the grammatical opening structure of an option."""
+    words = re.findall(r"\b\w+\b", option.lower())
+    if not words:
+        return "empty"
+    first = words[0]
+    second = words[1] if len(words) > 1 else ""
+    if first in {"a", "an", "the"}:
+        return "article+noun-phrase"
+    if first == "to":
+        return "infinitive"
+    if first.endswith("ing"):
+        return "gerund/participle"
+    if first.endswith("ed"):
+        return "past/participle"
+    if first.endswith(("tion", "ment", "ness", "ity")):
+        return "noun-like"
+    if second in {"is", "are", "was", "were", "will", "can", "should"}:
+        return "clause"
+    return "other"
+
+
 def check_15_grammatical_cue(stem: str, options: list[str]) -> dict:
     """IWF #15: Article cue ('a' vs 'an') or part-of-speech mismatch."""
-    # Article cue check: stem ends with 'a' or 'an' indefinite article
-    stripped = stem.rstrip().rstrip(":.")
+    stripped = stem.rstrip().rstrip(":._-—")
     article_match = re.search(r"\b(an?)\s*$", stripped, re.IGNORECASE)
 
     if article_match:
         article = article_match.group(1).lower()
-        # Check which options fit grammatically
         vowel_start = re.compile(r"^[aeiouAEIOU]")
         consonant_start = re.compile(r"^[^aeiouAEIOU\s]")
         vowel_options = [i for i, opt in enumerate(options) if vowel_start.match(opt.strip())]
@@ -238,29 +277,7 @@ def check_15_grammatical_cue(stem: str, options: list[str]) -> dict:
                 "evidence": f"Stem ends with 'a'; only options {consonant_options} start with consonants",
             }
 
-    # Parallel structure check: classify option openings. This is heuristic and should be
-    # treated as a candidate flag, especially for short 3-option MCQs.
-    def opening_class(option: str) -> str:
-        words = re.findall(r"\b\w+\b", option.lower())
-        if not words:
-            return "empty"
-        first = words[0]
-        second = words[1] if len(words) > 1 else ""
-        if first in {"a", "an", "the"}:
-            return "article+noun-phrase"
-        if first == "to":
-            return "infinitive"
-        if first.endswith("ing"):
-            return "gerund/participle"
-        if first.endswith("ed"):
-            return "past/participle"
-        if first.endswith(("tion", "ment", "ness", "ity")):
-            return "noun-like"
-        if second in {"is", "are", "was", "were", "will", "can", "should"}:
-            return "clause"
-        return "other"
-
-    classes = [opening_class(opt) for opt in options]
+    classes = [_opening_class(opt) for opt in options]
     non_other = [c for c in classes if c not in {"other", "empty"}]
     unique_classes = set(classes)
 
@@ -280,12 +297,11 @@ def check_15_grammatical_cue(stem: str, options: list[str]) -> dict:
 
 def check_16_numerical_order(options: list[str]) -> dict:
     """IWF #16: Numerical options out of sequential order."""
-    # Extract leading numerical value from each option (ignoring NOTA/AOTA)
     nota_pattern = re.compile(r"\b(none|all) of (the )?above\b", re.IGNORECASE)
     numbers = []
     for opt in options:
         if nota_pattern.search(opt):
-            continue  # skip NOTA/AOTA — not a numerical comparison candidate
+            continue
         m = re.match(r"^\s*([\d,]+(?:\.\d+)?)", opt)
         if m:
             try:
@@ -410,16 +426,136 @@ def validate_item(item: dict) -> dict:
             "flagged_count": len(flagged),
             "minor_risk_count": len(minor),
             "deterministic_criteria_checked": len(DETERMINISTIC_CRITERIA),
-            "semantic_criteria_remaining": [1, 2, 5, 7, 8, 13, 18],
-            "note": "Criteria 1, 2, 5, 7, 8, 13, 18 require LLM-based semantic evaluation in the next audit step.",
+            "semantic_criteria_remaining": [1, 2, 5, 7, 8, 13, 18, 20],
+            "note": "Criteria 1, 2, 5, 7, 8, 13, 18, 20 require LLM-based semantic evaluation in the next audit step (including #20 untrained-novice common-sense/reading ceiling check).",
         },
         "results": results,
     }
 
 
+def validate_parallel_slot(named_items: list[tuple[str, dict]]) -> dict:
+    """Audit a set of parallel-form items for one KC slot across forms."""
+    key_words: Counter[str] = Counter()
+    distractor_words: Counter[str] = Counter()
+    key_outlier_classes: Counter[str] = Counter()
+    per_form: list[dict] = []
+    answer_key_letters: list[str] = []
+
+    for label, item in named_items:
+        report = validate_item(item)
+        options = item.get("options", [])
+        correct_index = item.get("correct_index", 0)
+        ratio = _length_ratio(options, correct_index)
+        key_letter = chr(ord("A") + correct_index) if 0 <= correct_index < 26 else str(correct_index)
+        answer_key_letters.append(key_letter)
+
+        classes = [_opening_class(opt) for opt in options]
+        if 0 <= correct_index < len(classes):
+            key_cls = classes[correct_index]
+            if key_cls not in {"other", "empty"} and classes.count(key_cls) == 1:
+                key_outlier_classes[key_cls] += 1
+
+        for idx, opt in enumerate(options):
+            tokens = _tokenize(opt)
+            if idx == correct_index:
+                key_words.update(tokens)
+            else:
+                distractor_words.update(tokens)
+
+        per_form.append({
+            "form": label,
+            "correct_index": correct_index,
+            "correct_letter": key_letter,
+            "correct_length_ratio": round(ratio, 2) if ratio is not None else None,
+            "opening_structures": classes,
+            "flagged_count": report.get("summary", {}).get("flagged_count", 0),
+            "minor_risk_count": report.get("summary", {}).get("minor_risk_count", 0),
+            "report": report,
+        })
+
+    cross_form_key_only_words = {
+        word: count
+        for word, count in sorted(key_words.items())
+        if count >= 2 and distractor_words[word] == 0
+    }
+    recurring_key_opening_outliers = {
+        cls: count
+        for cls, count in sorted(key_outlier_classes.items())
+        if count >= 2
+    }
+
+    warnings: list[str] = []
+    total_flagged = sum(f["flagged_count"] for f in per_form)
+    total_minor = sum(f["minor_risk_count"] for f in per_form)
+
+    if total_flagged > 0:
+        warnings.append(f"{total_flagged} deterministic IWF flag(s) across forms")
+    if cross_form_key_only_words:
+        warnings.append(
+            f"Cross-form retake cue: word(s) {list(cross_form_key_only_words.keys())} appear in >=2 keys and 0 distractors"
+        )
+    if len(named_items) >= 3 and len(set(answer_key_letters)) == 1:
+        warnings.append(
+            f"All {len(named_items)} forms use identical answer key '{answer_key_letters[0]}'"
+        )
+    if recurring_key_opening_outliers:
+        warnings.append(
+            f"Recurring grammatical opening outlier in key across >=2 forms: {recurring_key_opening_outliers}"
+        )
+
+    return {
+        "slot_summary": {
+            "forms_checked": len(named_items),
+            "status": "Pass" if not warnings else "Flagged",
+            "total_flagged_count": total_flagged,
+            "total_minor_risk_count": total_minor,
+            "answer_key_sequence": answer_key_letters,
+            "answer_key_distribution": dict(Counter(answer_key_letters)),
+            "cross_form_key_only_words": cross_form_key_only_words,
+            "recurring_key_opening_outliers": recurring_key_opening_outliers,
+            "warnings": warnings,
+            "note": "Also complete the LLM semantic parallel-form checks: distractor strength ranking, Pre/Post misconception symmetry, and #20 untrained-novice common-sense ceiling check.",
+        },
+        "forms": per_form,
+    }
+
+
+def _load_parallel_items(args: list[str]) -> list[tuple[str, dict]]:
+    if not args or args == ["--stdin"]:
+        payload = json.load(sys.stdin)
+        if not isinstance(payload, list):
+            raise ValueError("--parallel-slot with stdin expects a JSON array of item objects")
+        return [(f"form_{i + 1}", item) for i, item in enumerate(payload)]
+
+    if len(args) == 1:
+        with open(args[0]) as f:
+            payload = json.load(f)
+        if isinstance(payload, list):
+            return [(f"form_{i + 1}", item) for i, item in enumerate(payload)]
+        return [(os.path.basename(args[0]), payload)]
+
+    named: list[tuple[str, dict]] = []
+    for path in args:
+        with open(path) as f:
+            payload = json.load(f)
+        if isinstance(payload, list):
+            for idx, sub in enumerate(payload):
+                named.append((f"{os.path.basename(path)}[{idx}]", sub))
+        else:
+            named.append((os.path.basename(path), payload))
+    return named
+
+
 def main():
-    if len(sys.argv) > 1 and sys.argv[1] != "--stdin":
-        with open(sys.argv[1]) as f:
+    args = sys.argv[1:]
+    if args and args[0] == "--parallel-slot":
+        named_items = _load_parallel_items(args[1:])
+        report = validate_parallel_slot(named_items)
+        print(json.dumps(report, indent=2))
+        return
+
+    if args and args[0] != "--stdin":
+        with open(args[0]) as f:
             item = json.load(f)
     else:
         item = json.load(sys.stdin)

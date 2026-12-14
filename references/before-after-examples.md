@@ -47,7 +47,7 @@ Reference these when uncertain how to revise a flagged item. Each example shows 
 > C) Encoding of new information into working memory
 > D) Consolidation during sleep
 
-**What changed:** The stem no longer contains the cuing word. "Retrieval" was rephrased as "active recall" in option B so the answer doesn't pattern-match a stem word.
+**What changed:** The stem no longer contains the cuing word, and option B uses natural domain phrasing ("active recall from long-term memory") so the answer doesn't pattern-match a stem word. *(Guardrail: never mutate plain stem nouns into jarring or unfamiliar synonyms solely to dodge mechanical word-overlap checks — either hold shared nouns once in the stem or share natural terms across distractors as well.)*
 
 ---
 
@@ -240,3 +240,47 @@ Reference these when uncertain how to revise a flagged item. Each example shows 
 > D) 96 hours
 
 **What changed:** NOTA replaced with a fourth content-bearing numerical option. All numbers in ascending order.
+
+---
+
+## Example 11 — Pre-course common-sense ceiling & over-scaffolded stem (#20)
+
+**Flawed (passes #1–#19 surface checks, fails #20):**
+
+> A booking workflow model lists three required steps: Step 1 verifies wheelchair accessibility, Step 2 compares room rates, and Step 3 confirms cancellation dates. In a think-aloud transcript, a novice says, "This room is $140 and cancels for free through Friday, so I'll book it." How does the transcript compare against the three-step model?
+> A) The transcript provides explicit evidence supporting every step in the model
+> B) The transcript shows Step 1 should be deleted from the booking model
+> C) The transcript supports Steps 2 and 3 while lacking evidence for Step 1
+
+**Flags:** #20 — any untrained reader with zero training in cognitive task analysis or protocol coding sees "wheelchair" is missing from the quote and refuses to delete a wheelchair accessibility requirement. Printing the numbered checklist right above the quote reduces model evaluation to literal reading comprehension (`85–95%` Pre-Test ceiling risk).
+
+**Revised:**
+
+> An analyst evaluates a think-aloud protocol for choosing an average of nine salaries (`$41k` to `$49k`, plus one `$310k` executive salary) against a cognitive task model of median selection. The novice says, "The `$310k` salary is way up there, and counting to the middle number `$47k` skips dividing by nine." Which cognitive subgoal lacks explicit protocol support?
+> A) Scanning the nine salary figures to notice an extreme high value
+> B) Judging distribution skew as the reason a resistant measure fits
+> C) Counting through the ordered figures to find the middle `$47k` value
+
+**What changed:** Removed the pre-printed three-step checklist from the stem and replaced meta-verdict options with substantive cognitive subgoals (`0` `validate.py` flags). Both the formal strategy and the novice's arithmetic-avoidance shortcut mention `$310k` and output `$47k`, so untrained readers infer full mastery while trained learners distinguish noticing an extreme value to avoid division from justifying a resistant estimator by skew.
+
+---
+
+## Example 12 — Construct-irrelevant reading traps, bloated options, & synthetic jargon (#12 / Accessibility)
+
+**Flawed:**
+
+> A coordinator checks a Territory Matrix and a Carrier Protocol Directory for a 120-mile one-way delivery carrying 45 boxes at `$2.50` per mile. Which error best explains why the coordinator misquoted the round-trip invoice?
+> A) Applying an additive-rate heuristic across the 120-mile route with 45 boxes at `$2.50` per mile before checking the Territory Matrix
+> B) Executing an iterative display-inspection loop across the Carrier Protocol Directory for the 45 boxes over the 120-mile route at `$2.50`
+> C) Omitting the return-leg mileage multiplier when pricing the 120-mile trip with 45 boxes at `$2.50` per mile in the directory
+
+**Flags:** #5 / Accessibility — opaque arbitrary document names (*"Territory Matrix"*, *"Carrier Protocol Directory"*), an unannounced mid-sentence *one-way* to *round-trip* trap, bloated 21–24-word options repeating every stem number (`120-mile`, `45 boxes`, `$2.50`), and synthetic jargon (*"additive-rate heuristic"*, *"iterative display-inspection loop"*) that tests working-memory endurance rather than the target construct.
+
+**Revised:**
+
+> A coordinator uses a weight-tier chart and a mileage-fee table to price a 120-mile delivery of 45 boxes, first finding the per-mile rate for the shipment's combined weight and then multiplying by distance. Which mistake most plausibly produces an underpriced quote?
+> A) Reading the weight-tier chart by box count rather than total shipment weight
+> B) Multiplying the per-mile rate from the fee table by total shipment distance
+> C) Checking the weight-tier chart before reading the per-mile rate from the fee table
+
+**What changed:** Replaced opaque labels with self-explanatory names (*"weight-tier chart"*, *"mileage-fee table"*), removed the unannounced one-way/round-trip trick, kept shared numbers in the stem once so options stay crisp (~13–14 words), and replaced coined academic jargon with plain professional English sharing natural stem terms across choices.

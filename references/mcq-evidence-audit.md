@@ -4,7 +4,7 @@ Use this reference when explaining why MCQ guidelines exist, when auditing the e
 
 ## Evidence stance
 
-Treat the 19 item-writing flaw (IWF) rubric as a pre-deployment quality screening framework, not as psychometric validation. IWF criteria help detect design flaws that can cue guessing, add construct-irrelevant cognitive load, reduce clarity, or weaken alignment. They do not prove that an item is valid, reliable, appropriately difficult, or discriminating. Psychometric validation requires learner-response data, and specialized or high-stakes content still requires SME review.
+Treat the 20 item-writing flaw (IWF) rubric (19 classical IWFs plus Criterion #20 for pre-course common-sense/reading ceilings) as a pre-deployment quality screening framework, not as psychometric validation. IWF criteria help detect design flaws that can cue guessing, add construct-irrelevant cognitive load, reduce clarity, or weaken alignment. They do not prove that an item is valid, reliable, appropriately difficult, or discriminating. Psychometric validation requires learner-response data, and specialized or high-stakes content still requires SME review.
 
 Before deployment, use design-based evidence to improve item quality. After deployment, use learner-response data to evaluate empirical difficulty, discrimination, distractor functioning, reliability, fairness, and whether the item should be revised or retired.
 
@@ -60,6 +60,32 @@ These are practical defaults for quality and efficiency, not direct psychometric
 - Cap revision cycles at 2 before recommending manual rewrite.
 - Use operational quality labels such as Ready, Needs Minor Revision, and Needs Major Revision.
 - Arrange numerical or chronological options in logical order unless there is a clear pedagogical reason not to. Treat sequence issues as readability or fairness concerns, not automatic major flaws.
+
+## Pre-deployment construct, accessibility, and parallel-form guardrails
+
+### 1. Construct discrimination vs. pre-course common sense (Pre-Test ceiling check)
+An item can pass all 19 surface IWFs and still fail **construct discrimination** if an intelligent learner with zero training in the target LO/KC can answer it correctly via pre-course facts or everyday reading comprehension:
+- **Untrained-novice check:** Ask whether an untrained adult could solve the item simply by recalling elementary school facts (e.g., *"sort before picking a median"*, *"convert hours to minutes"*), ordering obvious everyday steps, or eliminating illegal arithmetic.
+- **Contrasting-case / two-legal-strategy design:** For higher-order modeling, production-rule (`IF-THEN`), or method-selection constructs, use scenarios where multiple strategies are domain-legal (or all options sound plausible in casual speech), so choosing the key requires applying the target construct (e.g., operationalizing pre-execution task cues rather than circular/lookahead outcome statements or over-general/over-narrow scope). Ensure any proposed prescriptive model or procedure in a stem is genuinely generalizable across the task class (never an ad-hoc toy rule tailored only to the stem's numbers, such as *"rewrite every fraction over 100"*). When testing relative-difficulty predictions of a task model across matched items, ensure one item requires a distinct additional cognitive subgoal (`A -> B -> C` vs. starting at intermediate state `B -> C`) rather than merely repeating a mastered elementary step more times, which can make "equal difficulty" partially defensible (`IWF #18`).
+- **Stimulus scaffolding & substantive options for diagnostic / protocol-analysis items:**
+  - *Do not print a step-by-step model cheat-sheet in the stem* when the LO expects learners to hold or derive the analytical model themselves (unless mapping onto a novel external diagram is the target construct); pre-printing `Step 1 / Step 2 / Step 3` turns model application into literal checklist matching (`IWF #20`).
+  - *Keep transcripts and case artifacts naturalistic:* never plant artificial confessions explaining *why* a step was skipped (e.g., *"our last worksheet did X"*), and avoid stuffing formal textbook terms into a novice's mouth that make performed-step distractors trivially eliminable.
+  - *Use substantive peer steps/diagnoses as options* (e.g., 1 genuinely omitted step vs. valid steps actually performed in informal language + plausible over-formalization misconceptions) rather than formulaic meta-verdicts (*"full model supported"* / *"delete Step 2 from the model"*).
+
+### 2. Adult prose register and cognitive accessibility (ESL / ADHD fairness)
+- **Professional prose for transfer:** For adult, university, and professional learners, write complete, natural professional sentences so reading authentic domain representations transfers to real-world practice; never trivialize items into telegraphic fragment cheat-sheets.
+- **Eliminate construct-irrelevant traps:**
+  - Avoid unannounced mid-sentence unit/scope switches unrelated to the LO (e.g., stating a *one-way* distance and quietly asking for *round-trip* cost at the end).
+  - Avoid bloated 25–30-word options that repeat every stem number across all choices; state shared quantities once in the stem and keep options focused on the conceptual contrast (~12–20 words).
+  - Do not mutate plain stem nouns into unfamiliar synonyms in the key to game `IWF #12`; share natural terms across distractors instead. Never coin synthetic academic/CS compound noun phrases in options (such as *"iterative display-inspection loop"* or *"additive-rate heuristic"*) when plain professional English (*"trying multiple charts through trial and error"* or *"adding the two percentages"*) states the concept directly.
+  - Outside universally pre-known formal domains like basic mathematics, use self-explanatory artifact names (e.g., *"weight-tier chart"* and *"shipping-fee table"*) rather than opaque arbitrary labels (*"carrier chart"*, *"protocol table"*, *"territory directory"*) that turn reasoning into a working-memory reading riddle.
+
+### 3. Parallel-form holistic equating (`Form A..D` item sets)
+When converging parallel items for one KC slot across Pre-Test and Post-Test forms:
+- Verify `0` `scripts/validate.py` flags (via `python scripts/validate.py --parallel-slot <form_a.json> <form_b.json> ...`), `0` cross-form key-only cue words, and balanced option length ratios across all forms.
+- Rank all distractors in the slot from strongest to weakest; replace any distractor that is pre-course-trivial, contradicted on sight by a surface digit or self-sabotaging trailing clause (e.g., adding *"while keeping formal steps for bare numbers"* directly below a high-accuracy bare-number row), or shifts subject/LO out of the stem's task register (see `IWF #2`).
+- Enforce symmetric misconception tiers across Pre-Test and Post-Test forms so difficulty cannot drift between Pre and Post.
+- Eliminate cross-form retake cues: vary stem openings/domains, balance answer-key letters, avoid meta-words or clause connectors (e.g., `", while "`) unique to keys across forms, avoid recurring numeric-rank patterns across forms (e.g., the smallest record count always being the key), and avoid recurring grammatical outlier patterns (such as 2 noun-clause options vs. 1 gerund-opener distractor on every form).
 
 ## Pre-deployment review checklist
 

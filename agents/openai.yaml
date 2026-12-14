@@ -1,9 +1,8 @@
 interface:
   display_name: MCQ Quality Coach
   short_description: Generate, audit, and revise multiple-choice questions against
-    learning objectives and the 19 item-writing flaw criteria. Use for MCQs, quiz
-    items, answer choices, rationales, learner feedback, misconception tags, or item-quality
-    review.
+    learning objectives, the 20 item-writing flaw criteria (19 classical IWFs + AI-MCQ
+    common-sense ceiling check), and parallel-form equating guardrails.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

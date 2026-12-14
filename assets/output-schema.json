@@ -86,7 +86,7 @@
           "criterion": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 19
+            "maximum": 20
           },
           "name": {
             "type": "string"
@@ -164,7 +164,7 @@
               },
               "feedback": {
                 "type": "string",
-                "description": "Begins with 'Incorrect.' and includes the correct answer reference"
+                "description": "Begins with 'Not quite.' and quotes the exact correct option text"
               }
             }
           }
